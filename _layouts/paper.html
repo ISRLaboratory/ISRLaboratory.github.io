@@ -1,0 +1,99 @@
+---
+layout: default
+---
+<article class="paper-page">
+  <header class="paper-hero">
+    {% if page.year or page.venue %}
+      <p class="paper-meta">
+        {% if page.year %}{{ page.year }}{% endif %}{% if page.year and page.venue %} | {% endif %}{% if page.venue %}{{ page.venue }}{% endif %}
+      </p>
+    {% endif %}
+
+    <h1>{{ page.title }}</h1>
+
+    {% if page.subtitle %}
+      <p class="paper-subtitle">{{ page.subtitle }}</p>
+    {% endif %}
+
+    {% if page.authors %}
+      <p class="paper-authors">{% include author_list.html authors=page.authors %}</p>
+    {% endif %}
+
+    {% if page.affiliations %}
+      <ul class="affiliations">
+        {% for affiliation in page.affiliations %}
+          <li>{{ affiliation }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="button-row">
+      {% if page.pdf %}<a class="button" href="{{ page.pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>{% endif %}
+      {% if page.arxiv %}<a class="button" href="{{ page.arxiv }}" target="_blank" rel="noopener noreferrer">arXiv</a>{% endif %}
+      {% if page.code %}<a class="button" href="{{ page.code }}" target="_blank" rel="noopener noreferrer">Code</a>{% endif %}
+      {% if page.project_page %}<a class="button" href="{{ page.project_page }}" target="_blank" rel="noopener noreferrer">Project Page</a>{% endif %}
+      {% if page.poster %}<a class="button" href="{{ page.poster }}" target="_blank" rel="noopener noreferrer">Poster</a>{% endif %}
+      {% if page.slides %}<a class="button" href="{{ page.slides }}" target="_blank" rel="noopener noreferrer">Slides</a>{% endif %}
+    </div>
+
+    <div class="paper-anchor-row">
+      {% if page.show_highlights != false %}<a href="#highlights">Highlights</a>{% endif %}
+      {% if page.show_method != false %}<a href="#method">Method</a>{% endif %}
+      {% if page.show_results != false %}<a href="#results">Results</a>{% endif %}
+      {% if page.show_gallery != false %}<a href="#gallery">Gallery</a>{% endif %}
+      {% if page.show_bibtex %}<a href="#citation">BibTeX</a>{% endif %}
+    </div>
+  </header>
+
+  {% if page.teaser %}
+    {% assign teaser_prefix = page.teaser | slice: 0, 1 %}
+    {% if page.teaser contains '://' %}
+      {% assign teaser_url = page.teaser %}
+    {% elsif teaser_prefix == '/' %}
+      {% assign teaser_url = page.teaser | relative_url %}
+    {% else %}
+      {% assign teaser_url = page.url | append: page.teaser | relative_url %}
+    {% endif %}
+    <figure class="teaser-block">
+      <img src="{{ teaser_url }}" alt="Teaser image for {{ page.title }}">
+    </figure>
+  {% endif %}
+
+  {% if page.summary %}
+    <section class="paper-section">
+      <h2>Summary</h2>
+      <p>{{ page.summary }}</p>
+    </section>
+  {% endif %}
+
+  {% if page.abstract %}
+    <section class="paper-section">
+      <h2>Abstract</h2>
+      <p>{{ page.abstract }}</p>
+    </section>
+  {% endif %}
+
+  {% if page.video_links and page.video_links.size > 0 %}
+    <section class="paper-section">
+      <h2>Videos</h2>
+      <div class="video-grid">
+        {% for video in page.video_links %}
+          {% assign video_url = video.url | default: video %}
+          {% assign video_title = video.title | default: 'Watch Video' %}
+          {% include video_embed.html url=video_url title=video_title %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="paper-section paper-content">
+    {{ content }}
+  </section>
+
+  {% if page.show_bibtex and page.bibtex %}
+    <section class="paper-section" id="citation">
+      <h2>BibTeX</h2>
+      <pre class="bibtex-block"><code>{{ page.bibtex | escape }}</code></pre>
+    </section>
+  {% endif %}
+</article>
