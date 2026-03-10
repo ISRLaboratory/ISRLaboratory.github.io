@@ -2,98 +2,218 @@
 layout: default
 ---
 <article class="paper-page">
+  {% assign has_resource_links = false %}
+  {% if page.pdf and page.pdf != "" %}{% assign has_resource_links = true %}{% endif %}
+  {% if page.arxiv and page.arxiv != "" %}{% assign has_resource_links = true %}{% endif %}
+  {% if page.code and page.code != "" %}{% assign has_resource_links = true %}{% endif %}
+
   <header class="paper-hero">
-    {% if page.year or page.venue %}
-      <p class="paper-meta">
-        {% if page.year %}{{ page.year }}{% endif %}{% if page.year and page.venue %} | {% endif %}{% if page.venue %}{{ page.venue }}{% endif %}
-      </p>
-    {% endif %}
+    <div class="paper-hero-inner">
+      {% if page.year or page.venue %}
+        <p class="paper-meta">
+          {% if page.year %}{{ page.year }}{% endif %}{% if page.year and page.venue %} | {% endif %}{% if page.venue %}{{ page.venue }}{% endif %}
+        </p>
+      {% endif %}
 
-    <h1>{{ page.title }}</h1>
+      <h1 class="paper-title">{{ page.title }}</h1>
 
-    {% if page.subtitle %}
-      <p class="paper-subtitle">{{ page.subtitle }}</p>
-    {% endif %}
+      {% if page.subtitle %}
+        <p class="paper-subtitle">{{ page.subtitle }}</p>
+      {% endif %}
 
-    {% if page.authors %}
-      <p class="paper-authors">{% include author_list.html authors=page.authors %}</p>
-    {% endif %}
+      {% if page.authors %}
+        <p class="paper-authors">{% include author_list.html authors=page.authors %}</p>
+      {% endif %}
 
-    {% if page.affiliations %}
-      <ul class="affiliations">
-        {% for affiliation in page.affiliations %}
-          <li>{{ affiliation }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
+      {% if page.affiliations %}
+        <p class="paper-affiliations">
+          {% for affiliation in page.affiliations %}
+            <span>{{ affiliation }}</span>{% unless forloop.last %} <span aria-hidden="true">|</span> {% endunless %}
+          {% endfor %}
+        </p>
+      {% endif %}
 
-    <div class="button-row">
-      {% if page.pdf %}<a class="button" href="{{ page.pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>{% endif %}
-      {% if page.arxiv %}<a class="button" href="{{ page.arxiv }}" target="_blank" rel="noopener noreferrer">arXiv</a>{% endif %}
-      {% if page.code %}<a class="button" href="{{ page.code }}" target="_blank" rel="noopener noreferrer">Code</a>{% endif %}
-      {% if page.project_page %}<a class="button" href="{{ page.project_page }}" target="_blank" rel="noopener noreferrer">Project Page</a>{% endif %}
-      {% if page.poster %}<a class="button" href="{{ page.poster }}" target="_blank" rel="noopener noreferrer">Poster</a>{% endif %}
-      {% if page.slides %}<a class="button" href="{{ page.slides }}" target="_blank" rel="noopener noreferrer">Slides</a>{% endif %}
-    </div>
-
-    <div class="paper-anchor-row">
-      {% if page.show_highlights != false %}<a href="#highlights">Highlights</a>{% endif %}
-      {% if page.show_method != false %}<a href="#method">Method</a>{% endif %}
-      {% if page.show_results != false %}<a href="#results">Results</a>{% endif %}
-      {% if page.show_gallery != false %}<a href="#gallery">Gallery</a>{% endif %}
-      {% if page.show_bibtex %}<a href="#citation">BibTeX</a>{% endif %}
+      {% if has_resource_links %}
+        <div class="button-row paper-button-row">
+          {% if page.pdf and page.pdf != "" %}<a class="button resource-button" href="{{ page.pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>{% endif %}
+          {% if page.arxiv and page.arxiv != "" %}<a class="button resource-button" href="{{ page.arxiv }}" target="_blank" rel="noopener noreferrer">arXiv</a>{% endif %}
+          {% if page.code and page.code != "" %}<a class="button resource-button" href="{{ page.code }}" target="_blank" rel="noopener noreferrer">Code</a>{% endif %}
+        </div>
+      {% endif %}
     </div>
   </header>
 
-  {% if page.teaser %}
-    {% assign teaser_prefix = page.teaser | slice: 0, 1 %}
-    {% if page.teaser contains '://' %}
-      {% assign teaser_url = page.teaser %}
-    {% elsif teaser_prefix == '/' %}
-      {% assign teaser_url = page.teaser | relative_url %}
-    {% else %}
-      {% assign teaser_url = page.url | append: page.teaser | relative_url %}
+  {% assign embed_url = "" %}
+  {% assign has_video_block = false %}
+  {% if page.video_embed and page.video_embed != "" %}
+    {% assign embed_url = page.video_embed %}
+  {% elsif page.video_url and page.video_url != "" %}
+    {% if page.video_url contains 'youtube.com/embed/' %}
+      {% assign embed_url = page.video_url %}
+    {% elsif page.video_url contains 'youtube.com/watch' and page.video_url contains 'v=' %}
+      {% assign yt_id = page.video_url | split: 'v=' | last | split: '&' | first %}
+      {% if yt_id != "" %}
+        {% assign embed_url = 'https://www.youtube.com/embed/' | append: yt_id %}
+      {% endif %}
+    {% elsif page.video_url contains 'youtu.be/' %}
+      {% assign yt_id = page.video_url | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first %}
+      {% if yt_id != "" %}
+        {% assign embed_url = 'https://www.youtube.com/embed/' | append: yt_id %}
+      {% endif %}
     {% endif %}
-    <figure class="teaser-block">
-      <img src="{{ teaser_url }}" alt="Teaser image for {{ page.title }}">
-    </figure>
   {% endif %}
+  {% if embed_url != "" %}{% assign has_video_block = true %}{% endif %}
+  {% if page.video_url and page.video_url != "" %}{% assign has_video_block = true %}{% endif %}
 
-  {% if page.summary %}
-    <section class="paper-section">
-      <h2>Summary</h2>
-      <p>{{ page.summary }}</p>
-    </section>
-  {% endif %}
-
-  {% if page.abstract %}
-    <section class="paper-section">
-      <h2>Abstract</h2>
-      <p>{{ page.abstract }}</p>
-    </section>
-  {% endif %}
-
-  {% if page.video_links and page.video_links.size > 0 %}
-    <section class="paper-section">
-      <h2>Videos</h2>
-      <div class="video-grid">
-        {% for video in page.video_links %}
-          {% assign video_url = video.url | default: video %}
-          {% assign video_title = video.title | default: 'Watch Video' %}
-          {% include video_embed.html url=video_url title=video_title %}
-        {% endfor %}
+  {% if has_video_block %}
+    <section class="paper-video-block">
+      <div class="section-content">
+        {% if embed_url != "" %}
+          <div class="video-embed-shell">
+            <iframe
+              src="{{ embed_url }}"
+              title="{% if page.title %}Video for {{ page.title }}{% else %}Project video{% endif %}"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen></iframe>
+          </div>
+        {% elsif page.video_url and page.video_url != "" %}
+          <p class="video-fallback">
+            <a class="button resource-button" href="{{ page.video_url }}" target="_blank" rel="noopener noreferrer">Open video</a>
+          </p>
+        {% endif %}
+        {% if page.video_caption and page.video_caption != "" %}
+          <p class="muted-caption">{{ page.video_caption }}</p>
+        {% endif %}
       </div>
     </section>
   {% endif %}
 
-  <section class="paper-section paper-content">
-    {{ content }}
-  </section>
+  {% capture merged_summary %}
+    {% if page.summary and page.summary != "" %}{{ page.summary }}{% endif %}
+    {% if page.abstract and page.abstract != "" %}
+      {% if page.summary and page.summary != "" %}
 
-  {% if page.show_bibtex and page.bibtex %}
-    <section class="paper-section" id="citation">
-      <h2>BibTeX</h2>
-      <pre class="bibtex-block"><code>{{ page.bibtex | escape }}</code></pre>
+      {% endif %}
+      {{ page.abstract }}
+    {% endif %}
+  {% endcapture %}
+  {% assign merged_summary = merged_summary | strip %}
+  {% if merged_summary != "" %}
+    <section class="paper-section paper-summary">
+      <h2>Summary</h2>
+      <div class="section-content summary-text">
+        {{ merged_summary | markdownify }}
+      </div>
     </section>
+  {% endif %}
+
+  {% if page.highlights and page.highlights.size > 0 %}
+    <section class="paper-section" id="highlights">
+      <h2>Highlights</h2>
+      <div class="section-content">
+        <ul class="highlights-list">
+          {% for point in page.highlights %}
+            <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+  {% assign has_method_section = false %}
+  {% if page.method_text and page.method_text != "" %}{% assign has_method_section = true %}{% endif %}
+  {% if page.method_image and page.method_image != "" %}{% assign has_method_section = true %}{% endif %}
+  {% if has_method_section %}
+    <section class="paper-section paper-method" id="method">
+      <h2>{{ page.method_title | default: 'Method' }}</h2>
+      {% if page.method_image and page.method_image != "" %}
+        {% assign method_prefix = page.method_image | slice: 0, 1 %}
+        {% if page.method_image contains '://' %}
+          {% assign method_url = page.method_image %}
+        {% elsif method_prefix == '/' %}
+          {% assign method_url = page.method_image | relative_url %}
+        {% else %}
+          {% assign method_url = page.url | append: page.method_image | relative_url %}
+        {% endif %}
+        <div class="media-content">
+          <figure class="method-media">
+            <img src="{{ method_url }}" alt="{% if page.method_title %}{{ page.method_title }}{% else %}Method figure{% endif %}">
+            {% if page.method_caption and page.method_caption != "" %}
+              <figcaption class="muted-caption">{{ page.method_caption }}</figcaption>
+            {% endif %}
+          </figure>
+        </div>
+      {% endif %}
+
+      {% if page.method_text and page.method_text != "" %}
+        <div class="section-content method-text">
+          {{ page.method_text | markdownify }}
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if page.bibtex and page.bibtex != "" %}
+    {% assign bibtex_id = 'bibtex-' | append: page.url | slugify %}
+    <section class="paper-section paper-citation" id="citation">
+      <div class="section-content">
+        <div class="bibtex-header-row">
+          <h2 class="bibtex-title">BibTeX</h2>
+          <button class="button bibtex-copy" type="button" data-target="{{ bibtex_id }}">Copy</button>
+        </div>
+        <pre class="bibtex-block"><code id="{{ bibtex_id }}">{{ page.bibtex | escape }}</code></pre>
+      </div>
+    </section>
+    <script>
+      (function() {
+        function copyText(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise(function(resolve, reject) {
+            var temp = document.createElement("textarea");
+            temp.value = text;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "absolute";
+            temp.style.left = "-9999px";
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+              document.execCommand("copy");
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+            document.body.removeChild(temp);
+          });
+        }
+
+        var buttons = document.querySelectorAll(".bibtex-copy");
+        for (var i = 0; i < buttons.length; i += 1) {
+          buttons[i].addEventListener("click", function(event) {
+            var button = event.currentTarget;
+            var targetId = button.getAttribute("data-target");
+            var source = document.getElementById(targetId);
+            if (!source) {
+              return;
+            }
+            var originalText = button.textContent;
+            copyText(source.textContent).then(function() {
+              button.textContent = "Copied";
+              setTimeout(function() {
+                button.textContent = originalText;
+              }, 1200);
+            }).catch(function() {
+              button.textContent = "Copy failed";
+              setTimeout(function() {
+                button.textContent = originalText;
+              }, 1400);
+            });
+          });
+        }
+      })();
+    </script>
   {% endif %}
 </article>
